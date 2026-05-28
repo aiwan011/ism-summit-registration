@@ -1,0 +1,7 @@
+/* ISM Summit – Print Styles for Ticket Page */
+@media print {
+    body { background: white !important; }
+    .ticket-wrapper { padding: 0 !important; }
+    .ticket { box-shadow: none !important; border: 2px solid #ddd; }
+    @page { margin: 10mm; size: A4 landscape; }
+}

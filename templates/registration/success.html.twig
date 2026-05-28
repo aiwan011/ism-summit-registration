@@ -1,0 +1,92 @@
+{% extends 'base.html.twig' %}
+{% block title %}Registration Confirmed – {{ registration.ticketNumber }}{% endblock %}
+
+{% block body %}
+<div class="ism-hero" style="padding: 50px 0;">
+    <div class="container text-center">
+        <div class="mb-3">
+            <div style="width:80px;height:80px;background:rgba(255,255,255,0.15);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;">
+                <i class="bi bi-check-lg fs-1 text-warning"></i>
+            </div>
+        </div>
+        <h1 class="fw-bold">You're registered!</h1>
+        <p class="lead">Welcome, {{ registration.fullName }}. Your spot is confirmed.</p>
+    </div>
+</div>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+
+            <!-- Ticket Card -->
+            <div class="ism-card card mb-4">
+                <div class="card-body p-0 overflow-hidden" style="border-radius:12px;">
+                    <div class="d-flex">
+                        <div class="p-4 d-flex flex-column align-items-center justify-content-center" style="background:var(--ism-blue);min-width:160px;">
+                            <div style="color:var(--ism-gold);font-size:2rem;font-weight:900;letter-spacing:2px;">ISM</div>
+                            <div style="color:rgba(255,255,255,0.7);font-size:0.55rem;letter-spacing:1px;text-transform:uppercase;text-align:center;margin-bottom:16px;">International School<br>of Management</div>
+                            <div style="background:#fff;padding:8px;border-radius:8px;">
+                                <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&data={{ registration.ticketNumber|url_encode }}" width="120" height="120" alt="QR Code">
+                            </div>
+                            <div style="color:rgba(255,255,255,0.6);font-size:0.65rem;margin-top:10px;text-align:center;">{{ registration.ticketNumber }}</div>
+                        </div>
+                        <div style="border-left:3px dashed #ddd;"></div>
+                        <div class="p-4 flex-grow-1">
+                            <div class="fw-bold text-muted text-uppercase mb-1" style="font-size:0.7rem;letter-spacing:1px;">Event Ticket</div>
+                            <h5 class="fw-bold mb-1" style="color:var(--ism-blue)">{{ registration.summit.title }}</h5>
+                            <span class="badge" style="background:var(--ism-gold);color:var(--ism-blue);font-size:0.7rem;">CONFIRMED</span>
+                            <hr>
+                            <div class="row g-2 small">
+                                <div class="col-6">
+                                    <div class="text-muted">Guest</div>
+                                    <div class="fw-bold">{{ registration.fullName }}</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted">Date</div>
+                                    <div class="fw-bold">{{ registration.summit.eventDate|date('d F Y') }}</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted">Venue</div>
+                                    <div class="fw-bold">{{ registration.summit.location }}</div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="text-muted">Meal</div>
+                                    <div class="fw-bold">{{ registration.mealPreferenceLabel }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="d-flex gap-3 justify-content-center mb-4">
+                <a href="{{ path('app_ticket_download', {ticket: registration.ticketNumber}) }}" target="_blank" class="btn btn-ism-primary">
+                    <i class="bi bi-download me-2"></i>Download Ticket
+                </a>
+                <a href="{{ path('app_home') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-house me-2"></i>Back to Home
+                </a>
+            </div>
+
+            <!-- Details summary -->
+            <div class="ism-card card">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3" style="color:var(--ism-blue)"><i class="bi bi-list-check me-2"></i>Registration Summary</h6>
+                    <div class="row g-2 small">
+                        <div class="col-sm-4 text-muted">Ticket Number</div><div class="col-sm-8 fw-bold font-monospace">{{ registration.ticketNumber }}</div>
+                        <div class="col-sm-4 text-muted">Name</div><div class="col-sm-8">{{ registration.fullName }}</div>
+                        <div class="col-sm-4 text-muted">Email</div><div class="col-sm-8">{{ registration.email }}</div>
+                        {% if registration.company %}<div class="col-sm-4 text-muted">Company</div><div class="col-sm-8">{{ registration.company }}</div>{% endif %}
+                        <div class="col-sm-4 text-muted">Meal</div><div class="col-sm-8"><span class="meal-badge meal-{{ registration.mealPreference }}">{{ registration.mealPreferenceLabel }}</span></div>
+                        <div class="col-sm-4 text-muted">Registered</div><div class="col-sm-8">{{ registration.registeredAt|date('d.m.Y H:i') }}</div>
+                    </div>
+                    <div class="alert alert-info mt-3 small mb-0">
+                        <i class="bi bi-envelope-check me-2"></i>Please save this page or download your ticket. Present the QR code at the event entrance.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

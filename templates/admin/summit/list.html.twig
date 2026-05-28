@@ -1,0 +1,54 @@
+{% extends 'admin/base_admin.html.twig' %}
+{% block title %}Summits – Admin{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h4 class="fw-bold mb-0" style="color:var(--ism-blue)"><i class="bi bi-calendar-event me-2"></i>Summits</h4>
+    <a href="{{ path('admin_summit_new') }}" class="btn btn-ism-primary btn-sm"><i class="bi bi-plus me-1"></i>New Summit</a>
+</div>
+
+<div class="ism-card card">
+    <div class="table-responsive">
+        <table class="table mb-0 admin-table">
+            <thead>
+                <tr>
+                    <th>Status</th><th>Title</th><th>City</th><th>Location</th><th>Date</th><th>Capacity</th><th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for summit in summits %}
+            <tr>
+                <td>
+                    {% if summit.isActive %}
+                        <span class="badge" style="background:var(--ism-gold);color:var(--ism-blue);">● Active</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </td>
+                <td class="fw-bold">{{ summit.title }}</td>
+                <td>{{ summit.city }}</td>
+                <td>{{ summit.location }}</td>
+                <td>{{ summit.eventDate|date('d.m.Y') }}</td>
+                <td>{{ summit.confirmedRegistrationsCount }} / {{ summit.capacity }}</td>
+                <td class="d-flex gap-1 flex-wrap">
+                    <a href="{{ path('admin_registrations', {id: summit.id}) }}" class="btn btn-xs btn-outline-primary" style="font-size:0.75rem;padding:3px 8px;"><i class="bi bi-list-ul"></i></a>
+                    <a href="{{ path('admin_summit_edit', {id: summit.id}) }}" class="btn btn-xs btn-outline-secondary" style="font-size:0.75rem;padding:3px 8px;"><i class="bi bi-pencil"></i></a>
+                    {% if not summit.isActive %}
+                    <form action="{{ path('admin_summit_activate', {id: summit.id}) }}" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-xs btn-outline-success" style="font-size:0.75rem;padding:3px 8px;" title="Set as active"><i class="bi bi-check-circle"></i></button>
+                    </form>
+                    <form action="{{ path('admin_summit_delete', {id: summit.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Delete this summit?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete_summit_' ~ summit.id) }}">
+                        <button type="submit" class="btn btn-xs btn-outline-danger" style="font-size:0.75rem;padding:3px 8px;"><i class="bi bi-trash"></i></button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center py-4 text-muted">No summits. <a href="{{ path('admin_summit_new') }}">Create one.</a></td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

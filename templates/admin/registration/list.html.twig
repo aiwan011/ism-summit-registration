@@ -1,0 +1,127 @@
+{% extends 'admin/base_admin.html.twig' %}
+{% block title %}Registrations – {{ summit.title }}{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex align-items-center justify-content-between mb-3">
+    <div class="d-flex align-items-center gap-3">
+        <a href="{{ path('admin_dashboard') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i></a>
+        <div>
+            <h4 class="fw-bold mb-0" style="color:var(--ism-blue)">{{ summit.title }}</h4>
+            <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ summit.city }} · {{ summit.eventDate|date('d.m.Y') }}</small>
+        </div>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ path('admin_export_excel', {id: summit.id}) }}" class="btn btn-success btn-sm">
+            <i class="bi bi-file-earmark-excel me-1"></i>Export Excel
+        </a>
+    </div>
+</div>
+
+<!-- Stats row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-3">
+        <div class="ism-card card p-3 text-center">
+            <div class="fw-bold fs-3" style="color:var(--ism-blue)">{{ registrations|length }}</div>
+            <small class="text-muted">Total Entries</small>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="ism-card card p-3 text-center">
+            <div class="fw-bold fs-3" style="color:#155724;">{{ registrations|filter(r => r.status == 'confirmed')|length }}</div>
+            <small class="text-muted">Confirmed</small>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="ism-card card p-3 text-center">
+            <div class="fw-bold fs-3" style="color:#721c24;">{{ registrations|filter(r => r.status == 'cancelled')|length }}</div>
+            <small class="text-muted">Cancelled</small>
+        </div>
+    </div>
+    <div class="col-sm-3">
+        <div class="ism-card card p-3 text-center">
+            <div class="fw-bold fs-3" style="color:#856404;">{{ summit.remainingCapacity }}</div>
+            <small class="text-muted">Remaining</small>
+        </div>
+    </div>
+</div>
+
+{% macro sort_link(label, field, current_sort, current_dir, summit_id) %}
+    {% set next_dir = (current_sort == field and current_dir == 'ASC') ? 'DESC' : 'ASC' %}
+    <a href="{{ path('admin_registrations', {id: summit_id, sort: field, dir: next_dir}) }}" class="text-decoration-none sortable" style="color:var(--ism-blue);">
+        {{ label }}
+        {% if current_sort == field %}
+            <i class="bi bi-sort-{{ current_dir == 'ASC' ? 'up' : 'down' }}"></i>
+        {% endif %}
+    </a>
+{% endmacro %}
+
+<div class="ism-card card">
+    <div class="table-responsive">
+        <table class="table mb-0 admin-table" id="regTable">
+            <thead>
+                <tr>
+                    <th>{{ _self.sort_link('Last Name', 'lastName', sort, dir, summit.id) }}</th>
+                    <th>{{ _self.sort_link('First Name', 'firstName', sort, dir, summit.id) }}</th>
+                    <th>{{ _self.sort_link('Email', 'email', sort, dir, summit.id) }}</th>
+                    <th>{{ _self.sort_link('Company', 'company', sort, dir, summit.id) }}</th>
+                    <th>{{ _self.sort_link('Meal', 'mealPreference', sort, dir, summit.id) }}</th>
+                    <th>{{ _self.sort_link('Status', 'status', sort, dir, summit.id) }}</th>
+                    <th>{{ _self.sort_link('Registered', 'registeredAt', sort, dir, summit.id) }}</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for reg in registrations %}
+            <tr class="{{ reg.status == 'cancelled' ? 'table-secondary opacity-75' : '' }}">
+                <td class="fw-bold">{{ reg.lastName }}</td>
+                <td>{{ reg.firstName }}</td>
+                <td><a href="mailto:{{ reg.email }}" class="text-decoration-none">{{ reg.email }}</a></td>
+                <td>{{ reg.company ?? '–' }}</td>
+                <td><span class="meal-badge meal-{{ reg.mealPreference }}">{{ reg.mealPreferenceLabel }}</span></td>
+                <td>
+                    <span class="badge {{ reg.status == 'confirmed' ? 'badge-confirmed' : (reg.status == 'cancelled' ? 'badge-cancelled' : 'badge-pending') }}">
+                        {{ reg.status|capitalize }}
+                    </span>
+                </td>
+                <td>{{ reg.registeredAt|date('d.m.Y H:i') }}</td>
+                <td>
+                    <div class="d-flex gap-1">
+                        <a href="{{ path('admin_ticket_view', {id: reg.id}) }}" target="_blank" class="btn btn-xs btn-outline-secondary" style="font-size:0.7rem;padding:2px 7px;" title="View ticket"><i class="bi bi-ticket"></i></a>
+                        <a href="{{ path('admin_registration_edit', {id: reg.id}) }}" class="btn btn-xs btn-outline-primary" style="font-size:0.7rem;padding:2px 7px;" title="Edit"><i class="bi bi-pencil"></i></a>
+                        {% if reg.status != 'cancelled' %}
+                        <form action="{{ path('admin_registration_cancel', {id: reg.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Cancel this registration?')">
+                            <button type="submit" class="btn btn-xs btn-outline-warning" style="font-size:0.7rem;padding:2px 7px;" title="Cancel"><i class="bi bi-x-circle"></i></button>
+                        </form>
+                        {% endif %}
+                        <form action="{{ path('admin_registration_delete', {id: reg.id}) }}" method="post" class="d-inline" onsubmit="return confirm('Permanently delete this registration?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete_reg_' ~ reg.id) }}">
+                            <button type="submit" class="btn btn-xs btn-outline-danger" style="font-size:0.7rem;padding:2px 7px;" title="Delete"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-center py-4 text-muted">No registrations yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Live search -->
+<div class="mt-3">
+    <input type="text" id="tableSearch" class="form-control" placeholder="🔍 Search registrations...">
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+$('#tableSearch').on('keyup', function() {
+    const val = $(this).val().toLowerCase();
+    $('#regTable tbody tr').filter(function() {
+        $(this).toggle($(this).text().toLowerCase().indexOf(val) > -1);
+    });
+});
+</script>
+{% endblock %}

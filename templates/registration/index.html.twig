@@ -1,0 +1,239 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Register – {{ summit ? summit.title : 'ISM Data Science Summit' }}{% endblock %}
+
+{% block body %}
+
+<!-- Hero Section -->
+<div class="ism-hero">
+    <div class="container">
+        {% if summit %}
+        <span class="summit-badge"><i class="bi bi-geo-alt me-1"></i>{{ summit.city }} · {{ summit.eventDate|date('d F Y') }}</span>
+        <h1>{{ summit.title }}</h1>
+        <p class="lead mt-2">{{ summit.description ?? 'Join us for an exclusive roadshow presenting the new ISM Data Science Institute. Register your free spot today.' }}</p>
+        <div class="row mt-4">
+            <div class="col-md-3 col-6">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-building fs-4 text-warning"></i>
+                    <div>
+                        <div class="fw-bold">{{ summit.location }}</div>
+                        <small class="opacity-75">Venue</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-people fs-4 text-warning"></i>
+                    <div>
+                        <div class="fw-bold" id="remaining-count">{{ summit.remainingCapacity }}</div>
+                        <small class="opacity-75">Spots remaining</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Capacity Bar -->
+        <div class="capacity-bar mt-4" style="max-width: 420px;">
+            {% set pct = summit.capacity > 0 ? ((summit.confirmedRegistrationsCount / summit.capacity) * 100)|round : 0 %}
+            <div class="d-flex justify-content-between mb-1">
+                <small class="opacity-75">Registration capacity</small>
+                <small class="opacity-75"><span id="reg-count">{{ summit.confirmedRegistrationsCount }}</span> / {{ summit.capacity }}</small>
+            </div>
+            <div class="progress">
+                <div class="progress-bar {{ pct >= 90 ? 'bg-danger' : '' }}" id="cap-bar" role="progressbar" style="width: {{ pct }}%" aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+            </div>
+        </div>
+        {% else %}
+        <h1>ISM Data Science Summit</h1>
+        <p class="lead">Registrations are currently closed. Check back soon.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container py-5">
+    {% if summit and summit.hasAvailableSpots() %}
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="ism-card card mb-4">
+                <div class="card-header">
+                    <i class="bi bi-person-plus me-2"></i>Register for Free
+                </div>
+                <div class="card-body p-4">
+                    {{ form_start(form, {'attr': {'id': 'registrationForm', 'novalidate': 'novalidate'}}) }}
+
+                    <!-- Personal Info -->
+                    <h6 class="text-muted text-uppercase fw-bold mb-3" style="font-size:0.75rem;letter-spacing:1.5px;"><i class="bi bi-person me-2"></i>Personal Information</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            {{ form_label(form.title) }}
+                            {{ form_widget(form.title, {'attr': {'class': 'form-select'}}) }}
+                            {{ form_errors(form.title) }}
+                        </div>
+                        <div class="col-md-4">
+                            {{ form_label(form.firstName) }}
+                            {{ form_widget(form.firstName, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.firstName) }}
+                        </div>
+                        <div class="col-md-5">
+                            {{ form_label(form.lastName) }}
+                            {{ form_widget(form.lastName, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.lastName) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.email) }}
+                            {{ form_widget(form.email, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.email) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.phone) }}
+                            {{ form_widget(form.phone, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                    </div>
+
+                    <!-- Professional Info -->
+                    <hr class="my-4">
+                    <h6 class="text-muted text-uppercase fw-bold mb-3" style="font-size:0.75rem;letter-spacing:1.5px;"><i class="bi bi-briefcase me-2"></i>Professional Background</h6>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.company) }}
+                            {{ form_widget(form.company, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.jobTitle) }}
+                            {{ form_widget(form.jobTitle, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                    </div>
+
+                    <!-- Meal -->
+                    <hr class="my-4">
+                    <h6 class="text-muted text-uppercase fw-bold mb-3" style="font-size:0.75rem;letter-spacing:1.5px;"><i class="bi bi-cup-hot me-2"></i>Catering Preferences</h6>
+                    <div class="row g-2 mb-3">
+                        {% for child in form.mealPreference %}
+                        <div class="col-auto">
+                            <label class="btn btn-outline-secondary meal-option-btn" for="{{ child.vars.id }}">
+                                {{ form_widget(child) }}
+                                {{ child.vars.label|default(child.vars.value) }}
+                            </label>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <style>
+                        .meal-option-btn input[type=radio] { display: none; }
+                        .meal-option-btn { cursor: pointer; font-size: 0.9rem; }
+                        .meal-option-btn:has(input:checked) { background: var(--ism-blue); color: #fff; border-color: var(--ism-blue); }
+                    </style>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            {{ form_label(form.dietaryNotes) }}
+                            {{ form_widget(form.dietaryNotes, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                        <div class="col-md-6">
+                            {{ form_label(form.specialRequirements) }}
+                            {{ form_widget(form.specialRequirements, {'attr': {'class': 'form-control'}}) }}
+                        </div>
+                    </div>
+
+                    <!-- Consents -->
+                    <hr class="my-4">
+                    <h6 class="text-muted text-uppercase fw-bold mb-3" style="font-size:0.75rem;letter-spacing:1.5px;"><i class="bi bi-check2-square me-2"></i>Agreements</h6>
+                    <div class="mb-2">
+                        <div class="form-check">
+                            {{ form_widget(form.newsletterConsent, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_label(form.newsletterConsent, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            {{ form_widget(form.dataProtectionConsent, {'attr': {'class': 'form-check-input'}}) }}
+                            {{ form_label(form.dataProtectionConsent, null, {'label_attr': {'class': 'form-check-label'}}) }}
+                        </div>
+                        {{ form_errors(form.dataProtectionConsent) }}
+                    </div>
+
+                    <div class="d-grid mt-4">
+                        <button type="submit" class="btn btn-ism-primary btn-lg" id="submitBtn">
+                            <i class="bi bi-send-check me-2"></i>Complete Registration
+                        </button>
+                    </div>
+                    {{ form_end(form) }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Info sidebar -->
+        <div class="col-lg-4">
+            <div class="ism-card card mb-3">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-3" style="color:var(--ism-blue)"><i class="bi bi-info-circle me-2"></i>Event Details</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2"><i class="bi bi-calendar-event text-warning me-2"></i><strong>{{ summit.eventDate|date('l, d F Y') }}</strong></li>
+                        <li class="mb-2"><i class="bi bi-geo-alt text-warning me-2"></i>{{ summit.location }}<br><span class="text-muted ms-4">{{ summit.address }}</span></li>
+                        <li class="mb-2"><i class="bi bi-ticket text-warning me-2"></i>Free admission</li>
+                        <li class="mb-2"><i class="bi bi-people text-warning me-2"></i>{{ summit.remainingCapacity }} spots left</li>
+                    </ul>
+                    <hr>
+                    <small class="text-muted">After registering, you'll receive a digital ticket with a QR code for check-in.</small>
+                </div>
+            </div>
+
+            <div class="ism-card card">
+                <div class="card-body p-4">
+                    <h6 class="fw-bold mb-2" style="color:var(--ism-blue)"><i class="bi bi-patch-check me-2"></i>Why Attend?</h6>
+                    <ul class="list-unstyled small">
+                        <li class="mb-2">✦ Exclusive preview of the ISM Data Science Institute</li>
+                        <li class="mb-2">✦ Networking with leading academics & industry experts</li>
+                        <li class="mb-2">✦ Insights on AI, ML & Data Strategy</li>
+                        <li class="mb-2">✦ Complimentary lunch & refreshments</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% elseif summit %}
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center py-5">
+            <i class="bi bi-calendar-x fs-1 text-muted mb-3 d-block"></i>
+            <h3>This summit is fully booked</h3>
+            <p class="text-muted">All {{ summit.capacity }} spots have been taken. Please check back for future events.</p>
+        </div>
+    </div>
+    {% else %}
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center py-5">
+            <i class="bi bi-calendar-heart fs-1 mb-3 d-block" style="color:var(--ism-blue)"></i>
+            <h3>No upcoming summit</h3>
+            <p class="text-muted">No active summit found. Please check back later.</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block javascripts %}
+<script>
+$(document).ready(function() {
+    // AJAX capacity check every 30 seconds
+    function checkCapacity() {
+        $.getJSON('/api/capacity', function(data) {
+            $('#remaining-count').text(data.remaining);
+            $('#reg-count').text(data.registered);
+            const pct = data.capacity > 0 ? Math.round((data.registered / data.capacity) * 100) : 0;
+            $('#cap-bar').css('width', pct + '%').attr('aria-valuenow', pct);
+            if (pct >= 90) $('#cap-bar').addClass('bg-danger');
+            if (!data.available) {
+                $('#submitBtn').prop('disabled', true).html('<i class="bi bi-x-circle me-2"></i>No Spots Remaining');
+            }
+        });
+    }
+
+    setInterval(checkCapacity, 30000);
+
+    // Form validation feedback
+    $('#registrationForm').on('submit', function() {
+        $('#submitBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Submitting...');
+    });
+});
+</script>
+{% endblock %}
